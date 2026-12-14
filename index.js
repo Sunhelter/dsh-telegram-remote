@@ -42,19 +42,6 @@ async function readJsonBody(req, maxBytes = MAX_BODY_BYTES) {
   return JSON.parse(text)
 }
 
-/** Apply Connection's Host/Origin and browser-authentication checks to this route. */
-function rejectUntrusted(ctx, req, res) {
-  const connection = ctx.get('connection')
-  if (connection === undefined) return false
-  const rejection = connection.requestRejection(req)
-  if (rejection === undefined) return false
-  sendJson(res, rejection, {
-    ok: false,
-    error: rejection === 401 ? '未通过浏览器鉴权' : '受信任来源校验失败',
-  })
-  return true
-}
-
 /** Validate one form submission and turn it into a telegram.local.json patch. */
 function normalizeTicket(body) {
   const patch = {}
@@ -158,8 +145,6 @@ export function apply(ctx, config) {
         kind: 'exact',
         path: CONFIG_PATH,
         handler: async (req, res) => {
-          if (rejectUntrusted(ctx, req, res)) return
-
           if (req.method === 'GET') {
             sendJson(res, 200, snapshot())
             return
@@ -207,7 +192,6 @@ export function apply(ctx, config) {
         kind: 'exact',
         path: LOGS_PATH,
         handler: (req, res) => {
-          if (rejectUntrusted(ctx, req, res)) return
           if (req.method !== 'GET') {
             res.writeHead(405, { allow: 'GET' })
             res.end()

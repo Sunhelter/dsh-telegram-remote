@@ -35,7 +35,7 @@ bot token 和允许的用户 ID 都有值才会启用。
 
 ## 安装
 
-需要 DSH 的 `web` profile 和 `0.2.1-rc.5` 或兼容版本。
+需要 DSH 的 `web` profile 和 `0.3.0-rc.2` 或兼容版本。
 
 ```bash
 dsh plugin --profile web add github:Sunhelter/dsh-telegram-remote
